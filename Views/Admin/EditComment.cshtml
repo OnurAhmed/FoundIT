@@ -1,0 +1,26 @@
+@model FoundIT_Core.Models.Comment
+@{
+    ViewBag.Title = "Edit Comment";
+}
+<div class="admin-dashboard">
+  <div class="admin-panel">
+    <div class="admin-header">
+      <h2>Edit Comment</h2>
+    </div>
+
+    <div class="form-card admin-form">
+      @using (Html.BeginForm("EditComment", "Admin", FormMethod.Post))
+      {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.CommentId" />
+
+        <div class="form-group">
+          <label class="form-label">Text</label>
+          <textarea name="text" class="form-textarea">@Model.Text</textarea>
+          <button type="submit" class="btn btn-primary" style="margin-top:10px;">Save</button>
+          <a asp-action="Comments" class="btn btn-ghost" style="margin-left:8px;">Cancel</a>
+        </div>
+      }
+    </div>
+  </div>
+</div>

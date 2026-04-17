@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - FoundIT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/foundit.css" asp-append-version="true" />
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-icon"><i class="fas fa-search-location"></i></span>
+                <span class="brand-text">Found<span class="brand-accent">IT</span></span>
+            </a>
+            <div class="nav-links">
+                <a asp-controller="Home" asp-action="Index" class="nav-link">
+                    <i class="fas fa-home"></i> Начало
+                </a>
+                <a asp-controller="Item" asp-action="Index" class="nav-link">
+                    <i class="fas fa-list"></i> Обяви
+                </a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Item" asp-action="Create" class="nav-link nav-cta">
+                        <i class="fas fa-plus"></i> Добави обява
+                    </a>
+                    @* Admin link visible only to Admin role *@
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-controller="Admin" asp-action="Index" class="nav-link admin-link">
+                            <i class="fas fa-shield-alt"></i> Admin
+                        </a>
+                    }
+                    <div class="nav-user" tabindex="0">
+                        <span class="nav-username">
+                            <i class="fas fa-user-circle"></i>
+                            @User.FindFirst("FullName")?.Value
+                        </span>
+                        <div class="nav-dropdown">
+                            <a asp-controller="Item" asp-action="MyItems"><i class="fas fa-box-open"></i> Моите обяви</a>
+                            <a asp-controller="Account" asp-action="Profile"><i class="fas fa-cog"></i> Профил</a>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Изход</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="nav-link">Вход</a>
+                    <a asp-controller="Account" asp-action="Register" class="nav-link nav-cta">Регистрация</a>
+                }
+                <!-- theme toggle removed -->
+            </div>
+            <button class="nav-toggle" onclick="toggleMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <a asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Начало</a>
+        <a asp-controller="Item" asp-action="Index"><i class="fas fa-list"></i> Обяви</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Item" asp-action="Create"><i class="fas fa-plus"></i> Добави обява</a>
+            <a asp-controller="Item" asp-action="MyItems"><i class="fas fa-box-open"></i> Моите обяви</a>
+            <a asp-controller="Account" asp-action="Profile"><i class="fas fa-cog"></i> Профил</a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Login"><i class="fas fa-sign-in-alt"></i> Вход</a>
+            <a asp-controller="Account" asp-action="Register"><i class="fas fa-user-plus"></i> Регистрация</a>
+        }
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert-toast alert-success">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert-toast alert-error">
+            <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+        </div>
+    }
+
+    <main>@RenderBody()</main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <span class="brand-text">Found<span class="brand-accent">IT</span></span>
+                <p>Система за управление на изгубени и намерени вещи в училище</p>
+            </div>
+            <div class="footer-links">
+                <a asp-controller="Item" asp-action="Index" asp-route-status="Lost"><i class="fas fa-search"></i> Изгубени вещи</a>
+                <a asp-controller="Item" asp-action="Index" asp-route-status="Found"><i class="fas fa-hand-holding"></i> Намерени вещи</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Item" asp-action="Create"><i class="fas fa-plus"></i> Добави обява</a>
+                }
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; @DateTime.Now.Year FoundIT &mdash; Училищна система за изгубени и намерени вещи</p>
+        </div>
+    </footer>
+
+    <script src="~/js/foundit.js" asp-append-version="true"></script>
+</body>
+</html>

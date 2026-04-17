@@ -1,0 +1,38 @@
+@model IEnumerable<FoundIT_Core.Models.Item>
+@{
+    ViewBag.Title = "Manage Items";
+}
+<div class="admin-dashboard">
+  <div class="admin-panel">
+    <div class="admin-header">
+      <h2>Manage Items</h2>
+    </div>
+
+    <table class="table">
+    <thead>
+        <tr><th>Title</th><th>User</th><th>Status</th><th>Created</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach(var i in Model)
+    {
+        <tr>
+            <td>@i.Title</td>
+            <td>@i.User?.FullName</td>
+            <td>@i.Status</td>
+            <td>@i.CreatedAt</td>
+            <td>
+                <div class="admin-actions">
+                    <a asp-action="EditItem" asp-route-id="@i.ItemId" class="btn btn-sm btn-outline">Edit</a>
+                    <form asp-action="DeleteItem" method="post" style="display:inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@i.ItemId" />
+                        <button class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+    }
+    </tbody>
+    </table>
+  </div>
+</div>

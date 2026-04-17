@@ -1,0 +1,83 @@
+@model FoundIT_Core.ViewModels.LoginViewModel
+@{
+    ViewBag.Title = "Вход";
+}
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <i class="fas fa-search-location"></i>
+            <span>Found<span class="brand-accent">IT</span></span>
+        </div>
+        <h1 class="auth-title">Добре дошли!</h1>
+        <p class="auth-subtitle">Влезте в своя акаунт и намерете изгубените вещи.</p>
+
+        <div asp-validation-summary="All" class="validation-summary"></div>
+
+        <form asp-action="Login" method="post" class="auth-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+            <div class="form-group">
+                <label class="form-label">Имейл</label>
+                <div class="input-icon-wrap">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input asp-for="Email" class="form-control has-icon" placeholder="example@school.bg" />
+                </div>
+                <span asp-validation-for="Email" class="validation-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Парола</label>
+                <div class="input-icon-wrap">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input asp-for="Password" type="password" class="form-control has-icon" placeholder="••••••••" id="Password" />
+                    <button type="button" class="password-toggle" onclick="togglePassword('Password')">
+                        <i class="fas fa-eye" id="Password-eye"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="validation-error"></span>
+            </div>
+
+            <div class="form-check">
+                <input asp-for="RememberMe" class="form-checkbox" />
+                <label class="check-label">Запомни ме</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Вход
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Нямате акаунт? <a asp-controller="Account" asp-action="Register">Регистрирайте се</a></p>
+        </div>
+    </div>
+
+    <div class="auth-visual">
+        <div class="auth-visual-content">
+            <div class="visual-icon"><i class="fas fa-search-location"></i></div>
+            <h2>Намери изгубените си вещи</h2>
+            <p>FoundIT ускорява процеса на намиране на изгубени вещи в училище.</p>
+            <div class="visual-features">
+                <div class="vf-item"><i class="fas fa-check"></i> Лесно управление на обяви</div>
+                <div class="vf-item"><i class="fas fa-check"></i> Филтриране по категория и статус</div>
+                <div class="vf-item"><i class="fas fa-check"></i> Бърза комуникация</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(id) {
+    var input = document.getElementById(id);
+    var icon = document.getElementById(id + '-eye');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+    }
+}
+</script>

@@ -1,0 +1,60 @@
+@model FoundIT_Core.Models.User
+@{
+    ViewBag.Title = "Моят профил";
+}
+
+<div class="page-header">
+    <div class="page-header-inner">
+        <h1 class="page-title"><i class="fas fa-user-circle"></i> Моят профил</h1>
+        <p class="page-subtitle">Преглед на информацията за вашия акаунт.</p>
+    </div>
+</div>
+
+<div class="detail-page">
+    <div class="detail-container" style="max-width:700px">
+        <div class="detail-card">
+            <div class="contact-info" style="margin-bottom:2rem;gap:20px">
+                <div class="contact-avatar" style="width:72px;height:72px;font-size:1.8rem">
+                    @Model.FullName.Substring(0, 1).ToUpper()
+                </div>
+                <div>
+                    <h2 style="font-size:1.5rem;margin-bottom:4px">@Model.FullName</h2>
+                    <span class="contact-role">@(Model.Role == "Teacher" ? "Учител" : "Ученик")</span>
+                    @if (!string.IsNullOrEmpty(Model.Department))
+                    {
+                        <span class="contact-dept">@Model.Department</span>
+                    }
+                </div>
+            </div>
+            <div class="detail-info-grid">
+                <div class="detail-info-item">
+                    <i class="fas fa-envelope"></i>
+                    <div><span class="info-label">Имейл</span><span class="info-value">@Model.Email</span></div>
+                </div>
+                <div class="detail-info-item">
+                    <i class="fas fa-user-tag"></i>
+                    <div><span class="info-label">Роля</span><span class="info-value">@(Model.Role == "Teacher" ? "Учител" : "Ученик")</span></div>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Department))
+                {
+                    <div class="detail-info-item">
+                        <i class="fas fa-school"></i>
+                        <div><span class="info-label">Клас / Отдел</span><span class="info-value">@Model.Department</span></div>
+                    </div>
+                }
+                <div class="detail-info-item">
+                    <i class="fas fa-list-alt"></i>
+                    <div><span class="info-label">Общо обяви</span><span class="info-value">@(Model.Items?.Count ?? 0) обяви</span></div>
+                </div>
+            </div>
+            <div style="margin-top:2rem;display:flex;gap:12px">
+                <a asp-controller="Item" asp-action="MyItems" class="btn btn-primary">
+                    <i class="fas fa-box-open"></i> Моите обяви
+                </a>
+                <a asp-controller="Item" asp-action="Create" class="btn btn-outline">
+                    <i class="fas fa-plus"></i> Нова обява
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

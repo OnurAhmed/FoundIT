@@ -1,0 +1,121 @@
+@model FoundIT_Core.ViewModels.RegisterViewModel
+@{
+    ViewBag.Title = "Регистрация";
+}
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <i class="fas fa-search-location"></i>
+            <span>Found<span class="brand-accent">IT</span></span>
+        </div>
+        <h1 class="auth-title">Създай акаунт</h1>
+        <p class="auth-subtitle">Присъедини се към общността.</p>
+
+        <div asp-validation-summary="All" class="validation-summary"></div>
+
+        <form asp-action="Register" method="post" class="auth-form">
+            @Html.AntiForgeryToken()
+
+            <div class="form-group">
+                <label class="form-label">Пълно име</label>
+                <div class="input-icon-wrap">
+                    <i class="fas fa-user input-icon"></i>
+                    <input asp-for="FullName" class="form-control has-icon" placeholder="Вашето пълно име" />
+                </div>
+                <span asp-validation-for="FullName" class="validation-error"></span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Имейл</label>
+                <div class="input-icon-wrap">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input asp-for="Email" class="form-control has-icon" placeholder="example@school.bg" />
+                </div>
+                <span asp-validation-for="Email" class="validation-error"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Роля</label>
+                    <div class="role-selector">
+                        <label class="role-option">
+                            <input type="radio" name="Role" value="Student" checked />
+                            <span class="role-card"><i class="fas fa-graduation-cap"></i><span>Ученик</span></span>
+                        </label>
+                        <label class="role-option">
+                            <input type="radio" name="Role" value="Teacher" />
+                            <span class="role-card"><i class="fas fa-chalkboard-teacher"></i><span>Учител</span></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Клас / Отдел</label>
+                    <input asp-for="Department" class="form-control" placeholder="Пр: 10-А / Математика" />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Парола</label>
+                <div class="input-icon-wrap">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input asp-for="Password" type="password" class="form-control has-icon" placeholder="Минимум 6 символа" id="Password" />
+                    <button type="button" class="password-toggle" onclick="togglePassword('Password')">
+                        <i class="fas fa-eye" id="Password-eye"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="validation-error"></span>
+                <div class="password-strength" id="passwordStrength"></div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Потвърди паролата</label>
+                <div class="input-icon-wrap">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input asp-for="ConfirmPassword" type="password" class="form-control has-icon" placeholder="Въведете паролата отново" />
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="validation-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg">
+                <i class="fas fa-user-plus"></i> Регистрирай се
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Вече имате акаунт? <a asp-controller="Account" asp-action="Login">Вход</a></p>
+        </div>
+    </div>
+
+    <div class="auth-visual">
+        <div class="auth-visual-content">
+            <div class="visual-icon"><i class="fas fa-users"></i></div>
+            <h2>Присъедини се</h2>
+            <p>Помагай на учениците и учителите да намират изгубените си вещи.</p>
+            <div class="visual-stats">
+                <div class="vs-item"><strong>Бързо</strong><span>Обява за минути</span></div>
+                <div class="vs-item"><strong>Сигурно</strong><span>Само за училището</span></div>
+                <div class="vs-item"><strong>Безплатно</strong><span>Напълно безплатно</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(id) {
+    var input = document.getElementById(id);
+    var icon = document.getElementById(id + '-eye');
+    if (input.type === 'password') { input.type = 'text'; icon.classList.replace('fa-eye', 'fa-eye-slash'); }
+    else { input.type = 'password'; icon.classList.replace('fa-eye-slash', 'fa-eye'); }
+}
+document.getElementById('Password').addEventListener('input', function() {
+    var val = this.value, bar = document.getElementById('passwordStrength'), strength = 0;
+    if (val.length >= 6) strength++;
+    if (val.length >= 10) strength++;
+    if (/[A-Z]/.test(val)) strength++;
+    if (/[0-9]/.test(val)) strength++;
+    var colors = ['','#ef4444','#f97316','#22c55e','#16a34a'];
+    var labels = ['','Много слаба','Слаба','Добра','Силна'];
+    bar.innerHTML = strength > 0 ? '<div class="strength-bar" style="width:'+(strength*25)+'%;background:'+colors[strength]+'"></div><span>'+labels[strength]+'</span>' : '';
+});
+</script>

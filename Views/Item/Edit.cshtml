@@ -1,0 +1,98 @@
+@model FoundIT_Core.ViewModels.CreateItemViewModel
+@{
+    ViewBag.Title = "Редактирай обява";
+}
+
+<div class="page-header">
+    <div class="page-header-inner">
+        <h1 class="page-title"><i class="fas fa-edit"></i> Редактирай обява</h1>
+        <p class="page-subtitle">Актуализирайте информацията за вещта.</p>
+    </div>
+</div>
+
+<div class="form-page">
+    <div class="form-container">
+        <form asp-action="Edit" asp-route-id="@ViewBag.ItemId" method="post" enctype="multipart/form-data" class="item-form">
+            @Html.AntiForgeryToken()
+            <div class="form-grid">
+                <div class="form-main">
+                    <div class="form-card">
+                        <h2 class="form-section-title"><i class="fas fa-info-circle"></i> Информация за вещта</h2>
+
+                        <div class="form-group">
+                            <label class="form-label">Заглавие</label>
+                            <input asp-for="Title" class="form-control" />
+                            <span asp-validation-for="Title" class="validation-error"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Описание</label>
+                            <textarea asp-for="Description" class="form-control form-textarea" rows="5"></textarea>
+                            <span asp-validation-for="Description" class="validation-error"></span>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Категория</label>
+                                <select asp-for="Category" class="form-control form-select">
+                                    <option value="Electronics">Електроника</option>
+                                    <option value="Clothing">Облекло</option>
+                                    <option value="Books">Книги</option>
+                                    <option value="Stationery">Канцеларски</option>
+                                    <option value="Keys">Ключове</option>
+                                    <option value="Bags">Чанти</option>
+                                    <option value="Jewelry">Бижута</option>
+                                    <option value="Sports">Спорт</option>
+                                    <option value="Other">Друго</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Статус</label>
+                                <select asp-for="Status" class="form-control form-select">
+                                    <option value="Lost">Изгубена</option>
+                                    <option value="Found">Намерена</option>
+                                    <option value="Claimed">Върната</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Място</label>
+                                <input asp-for="Location" class="form-control" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Дата</label>
+                                <input asp-for="Date" type="date" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Контакт</label>
+                            <input asp-for="ContactInfo" class="form-control" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Снимка</label>
+                            <div class="upload-box" onclick="document.getElementById('imageFile').click()">
+                                <i class="fas fa-camera"></i>
+                                <span>Качи нова снимка</span>
+                            </div>
+                            <input type="file" id="imageFile" name="ImageFile" accept="image/*" style="display:none" onchange="previewImage(this)" />
+                            <div id="imagePreview" class="image-preview-box" style="display:none">
+                                <img id="previewImg" src="" alt="Преглед" />
+                            </div>
+                            <span class="form-hint">Или въведете URL адрес:</span>
+                            <input asp-for="ImageUrl" class="form-control" placeholder="https://..." />
+                        </div>
+                    </div>
+                </div>
+                <div class="form-sidebar">
+                    <div class="form-actions-card">
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">
+                            <i class="fas fa-save"></i> Запази промените
+                        </button>
+                        <a asp-action="MyItems" class="btn btn-ghost btn-block">
+                            <i class="fas fa-arrow-left"></i> Обратно
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

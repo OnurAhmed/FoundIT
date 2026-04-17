@@ -1,0 +1,206 @@
+@model FoundIT_Core.Models.Item
+@{
+    ViewBag.Title = Model.Title;
+}
+
+<div class="detail-page">
+    <div class="detail-container">
+        <div class="detail-breadcrumb">
+            <a asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i></a>
+            <span>/</span>
+            <a asp-controller="Item" asp-action="Index">Обяви</a>
+            <span>/</span>
+            <span>@Model.Title</span>
+        </div>
+
+        <div class="detail-grid">
+            <div class="detail-main">
+                <div class="detail-card">
+                    <div class="detail-badges">
+                        <span class="item-badge @Model.StatusBadgeClass detail-badge">@Model.StatusDisplay</span>
+                        <span class="category-badge">@Model.CategoryDisplay</span>
+                    </div>
+                    <h1 class="detail-title">@Model.Title</h1>
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <div class="detail-image">
+                            <img src="@Model.ImageUrl" alt="@Model.Title" onerror="this.parentElement.style.display='none'" />
+                        </div>
+                    }
+                    <div class="detail-section">
+                        <h3><i class="fas fa-align-left"></i> Описание</h3>
+                        <p class="detail-description">@Model.Description</p>
+                    </div>
+                    <div class="detail-info-grid">
+                        <div class="detail-info-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div><span class="info-label">Място</span><span class="info-value">@Model.Location</span></div>
+                        </div>
+                        <div class="detail-info-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <div><span class="info-label">Дата</span><span class="info-value">@Model.Date.ToString("dd.MM.yyyy")</span></div>
+                        </div>
+                        <div class="detail-info-item">
+                            <i class="fas fa-tag"></i>
+                            <div><span class="info-label">Категория</span><span class="info-value">@Model.CategoryDisplay</span></div>
+                        </div>
+                        <div class="detail-info-item">
+                            <i class="fas fa-clock"></i>
+                            <div><span class="info-label">Публикувано</span><span class="info-value">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-sidebar">
+                <div class="sidebar-card contact-card">
+                    <h3><i class="fas fa-user-circle"></i> Публикувано от</h3>
+                    <div class="contact-info">
+                        <div class="contact-avatar">
+                            @(Model.User != null ? Model.User.FullName.Substring(0, 1).ToUpper() : "?")
+                        </div>
+                        <div>
+                            <strong>@Model.User?.FullName</strong>
+                            <span class="contact-role">@(Model.User?.Role == "Teacher" ? "Учител" : "Ученик")</span>
+                            @if (!string.IsNullOrEmpty(Model.User?.Department))
+                            {
+                                <span class="contact-dept">@Model.User.Department</span>
+                            }
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.ContactInfo))
+                    {
+                        <div class="contact-detail">
+                            <i class="fas fa-phone-alt"></i>
+                            <span>@Model.ContactInfo</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="no-contact">Няма споделена контактна информация.</p>
+                    }
+                </div>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    var currentUserId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
+                    if (Model.UserId == currentUserId)
+                    {
+                        <div class="sidebar-card owner-actions">
+                            <h3><i class="fas fa-cog"></i> Управление</h3>
+                            <a asp-action="Edit" asp-route-id="@Model.ItemId" class="btn btn-outline btn-block">
+                                <i class="fas fa-edit"></i> Редактирай
+                            </a>
+                            @if (Model.Status != FoundIT_Core.Models.ItemStatus.Claimed)
+                            {
+                                <form asp-action="MarkClaimed" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@Model.ItemId" />
+                                    <button type="submit" class="btn btn-success btn-block" onclick="return confirm('Маркирай вещта като върната?')">
+                                        <i class="fas fa-handshake"></i> Маркирай като върната
+                                    </button>
+                                </form>
+                            }
+                            <form asp-action="Delete" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@Model.ItemId" />
+                                <button type="submit" class="btn btn-danger btn-block" onclick="return confirm('Сигурни ли сте?')">
+                                    <i class="fas fa-trash-alt"></i> Изтрий
+                                </button>
+                            </form>
+                        </div>
+                    }
+                }
+
+                <div class="sidebar-card share-card">
+                    <h3><i class="fas fa-share-alt"></i> Сподели</h3>
+                    <p>Сподели тази обява с приятели!</p>
+                    <button class="btn btn-outline btn-block" onclick="copyLink()">
+                        <i class="fas fa-link"></i> Копирай линка
+                    </button>
+                </div>
+
+                <a asp-action="Index" class="btn btn-ghost btn-block back-btn">
+                    <i class="fas fa-arrow-left"></i> Обратно към обявите
+                </a>
+            </div>
+        </div>
+
+        <!-- Comments -->
+        <div class="comments-section">
+            <div class="comments-card">
+                <h3 class="comments-title">
+                    <i class="fas fa-comments"></i>
+                    Коментари (@Model.Comments.Count)
+                </h3>
+
+                @if (Model.Comments.Any())
+                {
+                    <div class="comments-list">
+                        @foreach (var comment in Model.Comments.OrderByDescending(c => c.CreatedAt))
+                        {
+                            <div class="comment-item">
+                                <div class="comment-avatar">
+                                    @comment.User?.FullName.Substring(0, 1).ToUpper()
+                                </div>
+                                <div class="comment-body">
+                                    <div class="comment-header">
+                                        <strong>@comment.User?.FullName</strong>
+                                        <span class="comment-date">@comment.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+                                    </div>
+                                    <p class="comment-text">@comment.Text</p>
+                                </div>
+                                @if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    var uid = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
+                                    if (comment.UserId == uid)
+                                    {
+                                        <form asp-controller="Comment" asp-action="Delete" method="post" class="comment-delete-form">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="commentId" value="@comment.CommentId" />
+                                            <input type="hidden" name="itemId" value="@Model.ItemId" />
+                                            <button type="submit" class="comment-delete-btn" onclick="return confirm('Изтрий коментара?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="no-comments">
+                        <i class="fas fa-comment-slash"></i>
+                        <p>Няма коментари все още. Бъди първият!</p>
+                    </div>
+                }
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-controller="Comment" asp-action="Create" method="post" class="comment-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="itemId" value="@Model.ItemId" />
+                        <div class="comment-input-row">
+                            <div class="comment-input-avatar">
+                                @User.FindFirst("FullName")?.Value.Substring(0, 1).ToUpper()
+                            </div>
+                            <textarea name="text" class="comment-input" placeholder="Напиши коментар..." maxlength="500" rows="2"></textarea>
+                            <button type="submit" class="btn btn-primary comment-submit">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <div class="comment-login-prompt">
+                        <i class="fas fa-lock"></i>
+                        <a asp-controller="Account" asp-action="Login">Влез в профила си</a>, за да коментираш.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

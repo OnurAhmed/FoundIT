@@ -1,0 +1,55 @@
+@model IEnumerable<FoundIT_Core.Models.User>
+@{
+    ViewBag.Title = "Manage Users";
+}
+<div class="admin-dashboard">
+  <div class="admin-panel">
+    <div class="admin-header">
+      <h2>Manage Users</h2>
+    </div>
+
+    <table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach(var u in Model)
+    {
+        <tr>
+            <td>@u.FullName</td>
+            <td>@u.Email</td>
+            <td>@u.Role</td>
+            <td>
+                @if(u.Role != "Admin")
+                {
+                    <form asp-action="Promote" method="post" style="display:inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@u.UserId" />
+                        <button class="btn btn-sm">Promote</button>
+                    </form>
+                }
+                else
+                {
+                    <form asp-action="Demote" method="post" style="display:inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@u.UserId" />
+                        <button class="btn btn-sm">Demote</button>
+                    </form>
+                }
+                <form asp-action="DeleteUser" method="post" style="display:inline; margin-left:8px;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@u.UserId" />
+                    <button class="btn btn-sm">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+    </table>
+  </div>
+</div>

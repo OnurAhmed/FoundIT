@@ -1,0 +1,38 @@
+@model IEnumerable<FoundIT_Core.Models.Comment>
+@{
+    ViewBag.Title = "Manage Comments";
+}
+<div class="admin-dashboard">
+  <div class="admin-panel">
+    <div class="admin-header">
+      <h2>Manage Comments</h2>
+    </div>
+
+    <table class="table">
+    <thead>
+        <tr><th>Text</th><th>User</th><th>Item</th><th>Created</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach(var c in Model)
+    {
+        <tr>
+            <td>@c.Text</td>
+            <td>@c.User?.FullName</td>
+            <td>@c.Item?.Title</td>
+            <td>@c.CreatedAt</td>
+            <td>
+                <div class="admin-actions">
+                    <a asp-action="EditComment" asp-route-id="@c.CommentId" class="btn btn-sm btn-outline">Edit</a>
+                    <form asp-action="DeleteComment" method="post" style="display:inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@c.CommentId" />
+                        <button class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+    }
+    </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,83 @@
+@model IEnumerable<FoundIT_Core.Models.Item>
+@{
+    ViewBag.Title = "Моите обяви";
+}
+
+<div class="page-header">
+    <div class="page-header-inner">
+        <h1 class="page-title"><i class="fas fa-box-open"></i> Моите обяви</h1>
+        <p class="page-subtitle">Управлявайте всички свои публикувани обяви.</p>
+    </div>
+</div>
+
+<div class="my-items-section">
+    <div class="section-container">
+        <div class="results-info">
+            <span class="results-count"><strong>@Model.Count()</strong> обяви</span>
+            <a asp-action="Create" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Нова обява</a>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="my-items-table-wrap">
+                <table class="my-items-table">
+                    <thead>
+                        <tr>
+                            <th>Вещ</th>
+                            <th>Категория</th>
+                            <th>Статус</th>
+                            <th>Място</th>
+                            <th>Дата</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr class="table-row">
+                                <td>
+                                    <div class="table-item-title">
+                                        <strong>@item.Title</strong>
+                                        <small>@(item.Description.Length > 50 ? item.Description.Substring(0, 50) + "..." : item.Description)</small>
+                                    </div>
+                                </td>
+                                <td><span class="table-category">@item.CategoryDisplay</span></td>
+                                <td><span class="item-badge @item.StatusBadgeClass">@item.StatusDisplay</span></td>
+                                <td><span class="table-location"><i class="fas fa-map-marker-alt"></i> @item.Location</span></td>
+                                <td>@item.Date.ToString("dd.MM.yyyy")</td>
+                                <td>
+                                    <div class="table-actions">
+                                        <a asp-action="Details" asp-route-id="@item.ItemId" class="action-btn action-view" title="Виж"><i class="fas fa-eye"></i></a>
+                                        <a asp-action="Edit" asp-route-id="@item.ItemId" class="action-btn action-edit" title="Редактирай"><i class="fas fa-edit"></i></a>
+                                        @if (item.Status != FoundIT_Core.Models.ItemStatus.Claimed)
+                                        {
+                                            <form asp-action="MarkClaimed" method="post" style="display:inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.ItemId" />
+                                                <button type="submit" class="action-btn action-claim" title="Върната" onclick="return confirm('Маркирай като върната?')"><i class="fas fa-handshake"></i></button>
+                                            </form>
+                                        }
+                                        <form asp-action="Delete" method="post" style="display:inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.ItemId" />
+                                            <button type="submit" class="action-btn action-delete" title="Изтрий" onclick="return confirm('Сигурни ли сте?')"><i class="fas fa-trash-alt"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>Нямате обяви все още</h3>
+                <p>Публикувайте изгубена или намерена вещ!</p>
+                <a asp-action="Create" class="btn btn-primary"><i class="fas fa-plus"></i> Добави първата обява</a>
+            </div>
+        }
+    </div>
+</div>

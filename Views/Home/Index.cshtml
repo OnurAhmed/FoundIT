@@ -1,0 +1,183 @@
+@model IEnumerable<FoundIT_Core.Models.Item>
+@{
+    ViewBag.Title = "Начало";
+}
+
+<section class="hero">
+    <div class="hero-bg">
+        <div class="hero-circle c1"></div>
+        <div class="hero-circle c2"></div>
+        <div class="hero-circle c3"></div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-badge"><i class="fas fa-map-marker-alt"></i> Училищна система за изгубени вещи</div>
+        <h1 class="hero-title">
+            Намери изгубените си вещи с<br />
+            Found<span class="text-accent">IT</span>
+        </h1>
+        <p class="hero-subtitle">
+            Публикувай обява за изгубена или намерена вещ за секунди.
+            С помощта на общността вещите се връщат при собствениците си.
+        </p>
+        <div class="hero-actions">
+            <a asp-controller="Item" asp-action="Index" asp-route-status="Lost" class="btn btn-primary btn-lg">
+                <i class="fas fa-search"></i> Изгубени вещи
+            </a>
+            <a asp-controller="Item" asp-action="Index" asp-route-status="Found" class="btn btn-outline btn-lg">
+                <i class="fas fa-hand-holding-heart"></i> Намерени вещи
+            </a>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a asp-controller="Account" asp-action="Register" class="btn btn-ghost btn-lg">
+                    <i class="fas fa-user-plus"></i> Присъедини се
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="stats-bar">
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-icon stat-lost"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="stat-info">
+                <span class="stat-number">@ViewBag.TotalLost</span>
+                <span class="stat-label">Изгубени</span>
+            </div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-card">
+            <div class="stat-icon stat-found"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-info">
+                <span class="stat-number">@ViewBag.TotalFound</span>
+                <span class="stat-label">Намерени</span>
+            </div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-card">
+            <div class="stat-icon stat-claimed"><i class="fas fa-handshake"></i></div>
+            <div class="stat-info">
+                <span class="stat-number">@ViewBag.TotalClaimed</span>
+                <span class="stat-label">Върнати</span>
+            </div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-card">
+            <div class="stat-icon stat-users"><i class="fas fa-users"></i></div>
+            <div class="stat-info">
+                <span class="stat-number">@ViewBag.TotalUsers</span>
+                <span class="stat-label">Потребители</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="recent-section">
+    <div class="section-container">
+        <div class="section-header">
+            <div>
+                <span class="section-tag">Последни обяви</span>
+                <h2 class="section-title">Актуални изгубени и намерени вещи</h2>
+            </div>
+            <a asp-controller="Item" asp-action="Index" class="btn btn-outline">
+                Виж всички <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="items-grid">
+                @foreach (var item in Model)
+                {
+                    <div class="item-card" onclick="window.location='@Url.Action("Details", "Item", new { id = item.ItemId })'">
+                        <div class="item-card-header">
+                            <span class="item-badge @item.StatusBadgeClass">@item.StatusDisplay</span>
+                            <span class="item-category">@item.CategoryDisplay</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                        {
+                            <div class="item-image">
+                                <img src="@item.ImageUrl" alt="@item.Title" onerror="this.parentElement.style.display='none'" />
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="item-no-image"><i class="fas fa-box-open"></i></div>
+                        }
+                        <div class="item-card-body">
+                            <h3 class="item-title">@item.Title</h3>
+                            <p class="item-description">@(item.Description.Length > 80 ? item.Description.Substring(0, 80) + "..." : item.Description)</p>
+                            <div class="item-meta">
+                                <span><i class="fas fa-map-marker-alt"></i> @item.Location</span>
+                                <span><i class="fas fa-calendar"></i> @item.Date.ToString("dd.MM.yyyy")</span>
+                            </div>
+                        </div>
+                        <div class="item-card-footer">
+                            <span class="item-author"><i class="fas fa-user"></i> @item.User?.FullName</span>
+                            <a asp-controller="Item" asp-action="Details" asp-route-id="@item.ItemId" class="item-detail-btn">
+                                Детайли <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>Няма обяви все още</h3>
+                <p>Бъди първият, който добавя обява!</p>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Item" asp-action="Create" class="btn btn-primary">Добави обява</a>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<section class="how-it-works">
+    <div class="section-container">
+        <div class="section-header centered">
+            <span class="section-tag">Как работи?</span>
+            <h2 class="section-title">3 лесни стъпки</h2>
+        </div>
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-num">01</div>
+                <div class="step-icon"><i class="fas fa-user-plus"></i></div>
+                <h3>Регистрирай се</h3>
+                <p>Създай акаунт с училищния си имейл и се присъедини към общността.</p>
+            </div>
+            <div class="step-connector"><i class="fas fa-arrow-right"></i></div>
+            <div class="step-card">
+                <div class="step-num">02</div>
+                <div class="step-icon"><i class="fas fa-edit"></i></div>
+                <h3>Публикувай обява</h3>
+                <p>Опиши подробно изгубената или намерената вещ.</p>
+            </div>
+            <div class="step-connector"><i class="fas fa-arrow-right"></i></div>
+            <div class="step-card">
+                <div class="step-num">03</div>
+                <div class="step-icon"><i class="fas fa-handshake"></i></div>
+                <h3>Свържете се</h3>
+                <p>Свържи се с човека, видял обявата, и вземи вещта си!</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <section class="cta-section">
+        <div class="cta-container">
+            <h2>Започни сега</h2>
+            <p>Създай безплатен акаунт и започни да намираш изгубените вещи в училище.</p>
+            <div class="cta-actions">
+                <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg">Регистрация</a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline btn-lg">Вход</a>
+            </div>
+        </div>
+    </section>
+}

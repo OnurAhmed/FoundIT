@@ -1,0 +1,116 @@
+@model IEnumerable<FoundIT_Core.Models.Item>
+@{
+    ViewBag.Title = "Обяви";
+}
+
+<div class="page-header">
+    <div class="page-header-inner">
+        <h1 class="page-title"><i class="fas fa-list-alt"></i> Всички обяви</h1>
+        <p class="page-subtitle">Филтрирай, търси и помогни на вещите да намерят стопаните си.</p>
+    </div>
+</div>
+
+<div class="filter-section">
+    <div class="filter-container">
+        <form method="get" asp-action="Index" class="filter-form">
+            <div class="filter-row">
+                <div class="filter-group search-group">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" name="search" value="@ViewBag.CurrentSearch" placeholder="Търси вещ..." class="filter-input search-input" />
+                </div>
+                <div class="filter-group">
+                    <select name="status" class="filter-select">
+                        <option value="">Всички статуси</option>
+                        <option value="Lost"    selected="@(ViewBag.CurrentStatus == "Lost"    ? "selected" : null)">Изгубена</option>
+                        <option value="Found"   selected="@(ViewBag.CurrentStatus == "Found"   ? "selected" : null)">Намерена</option>
+                        <option value="Claimed" selected="@(ViewBag.CurrentStatus == "Claimed" ? "selected" : null)">Върната</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <select name="category" class="filter-select">
+                        <option value="">Всички категории</option>
+                        <option value="Electronics" selected="@(ViewBag.CurrentCategory == "Electronics" ? "selected" : null)">Електроника</option>
+                        <option value="Clothing"    selected="@(ViewBag.CurrentCategory == "Clothing"    ? "selected" : null)">Облекло</option>
+                        <option value="Books"       selected="@(ViewBag.CurrentCategory == "Books"       ? "selected" : null)">Книги</option>
+                        <option value="Stationery"  selected="@(ViewBag.CurrentCategory == "Stationery"  ? "selected" : null)">Канцеларски</option>
+                        <option value="Keys"        selected="@(ViewBag.CurrentCategory == "Keys"        ? "selected" : null)">Ключове</option>
+                        <option value="Bags"        selected="@(ViewBag.CurrentCategory == "Bags"        ? "selected" : null)">Чанти</option>
+                        <option value="Jewelry"     selected="@(ViewBag.CurrentCategory == "Jewelry"     ? "selected" : null)">Бижута</option>
+                        <option value="Sports"      selected="@(ViewBag.CurrentCategory == "Sports"      ? "selected" : null)">Спорт</option>
+                        <option value="Other"       selected="@(ViewBag.CurrentCategory == "Other"       ? "selected" : null)">Друго</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <select name="sort" class="filter-select">
+                        <option value="newest" selected="@(ViewBag.CurrentSort == "newest" || ViewBag.CurrentSort == null ? "selected" : null)">Най-нови</option>
+                        <option value="oldest" selected="@(ViewBag.CurrentSort == "oldest" ? "selected" : null)">Най-стари</option>
+                        <option value="title"  selected="@(ViewBag.CurrentSort == "title"  ? "selected" : null)">По заглавие</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary filter-btn"><i class="fas fa-filter"></i> Филтрирай</button>
+                @if (!string.IsNullOrEmpty(ViewBag.CurrentSearch as string) || !string.IsNullOrEmpty(ViewBag.CurrentStatus as string) || !string.IsNullOrEmpty(ViewBag.CurrentCategory as string))
+                {
+                    <a asp-action="Index" class="btn btn-ghost filter-btn"><i class="fas fa-times"></i> Изчисти</a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="items-section">
+    <div class="section-container">
+        <div class="results-info">
+            <span class="results-count"><strong>@Model.Count()</strong> обяви намерени</span>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Item" asp-action="Create" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Нова обява</a>
+            }
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="items-grid">
+                @foreach (var item in Model)
+                {
+                    <div class="item-card" onclick="window.location='@Url.Action("Details", "Item", new { id = item.ItemId })'">
+                        <div class="item-card-header">
+                            <span class="item-badge @item.StatusBadgeClass">@item.StatusDisplay</span>
+                            <span class="item-category">@item.CategoryDisplay</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(item.ImageUrl))
+                        {
+                            <div class="item-image">
+                                <img src="@item.ImageUrl" alt="@item.Title" onerror="this.parentElement.classList.add('img-error')" />
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="item-no-image"><i class="fas fa-box-open"></i></div>
+                        }
+                        <div class="item-card-body">
+                            <h3 class="item-title">@item.Title</h3>
+                            <p class="item-description">@(item.Description.Length > 90 ? item.Description.Substring(0, 90) + "..." : item.Description)</p>
+                            <div class="item-meta">
+                                <span><i class="fas fa-map-marker-alt"></i> @item.Location</span>
+                                <span><i class="fas fa-calendar-alt"></i> @item.Date.ToString("dd.MM.yyyy")</span>
+                            </div>
+                        </div>
+                        <div class="item-card-footer">
+                            <span class="item-author"><i class="fas fa-user-circle"></i> @item.User?.FullName</span>
+                            <a asp-controller="Item" asp-action="Details" asp-route-id="@item.ItemId" class="item-detail-btn">Детайли <i class="fas fa-chevron-right"></i></a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-search"></i>
+                <h3>Няма резултати</h3>
+                <p>Няма обяви, отговарящи на критериите ви.</p>
+                <a asp-action="Index" class="btn btn-outline">Изчисти филтрите</a>
+            </div>
+        }
+    </div>
+</div>
